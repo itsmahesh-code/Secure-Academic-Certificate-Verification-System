@@ -1,0 +1,814 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard | Certificate Verification System</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #16324f;
+        }
+
+        header {
+            background: linear-gradient(100deg, #07172d, #153c60);
+            color: white;
+            padding: 18px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        header h2 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logout {
+            background: #dc3545;
+            color: white;
+            text-decoration: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+        }
+
+        .logout:hover {
+            background: #bd2130;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1350px;
+            margin: 35px auto;
+        }
+
+        .welcome {
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            border-left: 6px solid #0789bd;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            margin-bottom: 35px;
+        }
+
+        .welcome h1 {
+            margin-top: 0;
+            font-size: 30px;
+        }
+
+        .welcome p {
+            color: #64748b;
+            font-size: 17px;
+            line-height: 1.6;
+        }
+
+        .primary-btn {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 14px 22px;
+            background: linear-gradient(100deg, #075b83, #0798ce);
+            color: white;
+            text-decoration: none;
+            border-radius: 9px;
+            font-weight: bold;
+        }
+
+        .primary-btn:hover {
+            opacity: 0.9;
+        }
+
+        .section-title {
+            margin: 30px 0 18px;
+            font-size: 23px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border-top: 4px solid #0789bd;
+        }
+
+        .stat-card h3 {
+            color: #64748b;
+            font-size: 15px;
+            margin: 0 0 12px;
+        }
+
+        .stat-card p {
+            font-size: 30px;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .active-count {
+            color: #16834a;
+        }
+
+        .revoked-count {
+            color: #dc3545;
+        }
+
+        /* VERIFICATION CHART */
+
+        .chart-section {
+            background: white;
+            padding: 28px;
+            border-radius: 14px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+
+        .chart-section h2 {
+            margin-top: 0;
+            margin-bottom: 25px;
+        }
+
+        .chart-item {
+            margin-bottom: 25px;
+        }
+
+        .chart-label {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 10px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .chart-track {
+            width: 100%;
+            height: 22px;
+            background: #e2e8f0;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .chart-bar {
+            height: 100%;
+            border-radius: 20px;
+            transition: width 0.5s ease;
+            min-width: 0;
+        }
+
+        .success-bar {
+            background: #16a34a;
+        }
+
+        .failed-bar {
+            background: #dc3545;
+        }
+
+        .chart-note {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 15px;
+        }
+
+        .history-link {
+            display: inline-block;
+            margin-top: 5px;
+            color: #087eaf;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .history-link:hover {
+            text-decoration: underline;
+        }
+
+        .table-section {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .table-header h2 {
+            margin: 0;
+        }
+
+        .table-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            padding: 12px;
+            width: 280px;
+            max-width: 100%;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .export-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 12px 18px;
+            background: #16834a;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            white-space: nowrap;
+            transition: 0.3s;
+        }
+
+        .export-btn:hover {
+            background: #116638;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1050px;
+        }
+
+        th, td {
+            padding: 15px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+        }
+
+        th {
+            background: #eaf4fb;
+            color: #16324f;
+            font-weight: bold;
+        }
+
+        tr:hover td {
+            background: #f8fafc;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .status-active {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-revoked {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .view-btn {
+            display: inline-block;
+            padding: 8px 13px;
+            background: #087eaf;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .view-btn:hover {
+            background: #075b83;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #64748b;
+            padding: 30px;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .feature-card .emoji {
+            font-size: 30px;
+        }
+
+        .feature-card h3 {
+            font-size: 18px;
+        }
+
+        .feature-card p {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .security {
+            background: #e0f2fe;
+            border-left: 6px solid #0789bd;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .security p {
+            line-height: 1.7;
+        }
+
+        .flash-message {
+            padding: 13px 16px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .flash-success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .flash-danger {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .flash-warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #64748b;
+        }
+
+        @media (max-width: 900px) {
+            .features {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .table-header {
+                align-items: flex-start;
+            }
+
+            .table-actions {
+                width: 100%;
+            }
+
+            .search-box {
+                flex: 1;
+                min-width: 150px;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .features {
+                grid-template-columns: 1fr;
+            }
+
+            .welcome {
+                padding: 22px;
+            }
+
+            .container {
+                width: 94%;
+            }
+
+            header h2 {
+                font-size: 19px;
+            }
+
+            .table-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-box {
+                width: 100%;
+            }
+
+            .export-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>🔐 Certificate Verification System</h2>
+
+    <div class="header-right">
+        <span>Administrator Panel</span>
+
+        <a href="{{ url_for('admin_logout') }}" class="logout">
+            Logout
+        </a>
+    </div>
+</header>
+
+<div class="container">
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="flash-message
+                    {% if category == 'success' %}
+                        flash-success
+                    {% elif category == 'warning' %}
+                        flash-warning
+                    {% else %}
+                        flash-danger
+                    {% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- Welcome Section -->
+    <section class="welcome">
+
+        <h1>Welcome, Admin!</h1>
+
+        <p>
+            Manage academic certificates securely using
+            QR Code technology and SHA-256 hash verification.
+        </p>
+
+        <a href="{{ url_for('register_certificate') }}"
+           class="primary-btn">
+            + Register New Certificate
+        </a>
+
+    </section>
+
+    <!-- Certificate Statistics -->
+    <h2 class="section-title">Certificate Statistics</h2>
+
+    <section class="stats">
+
+        <div class="stat-card">
+            <h3>Total Certificates</h3>
+            <p>{{ total_certificates }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Active Certificates</h3>
+            <p class="active-count">{{ active_certificates }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Revoked Certificates</h3>
+            <p class="revoked-count">{{ revoked_certificates }}</p>
+        </div>
+
+    </section>
+
+    <!-- Verification Statistics -->
+    <h2 class="section-title">Verification Statistics</h2>
+
+    <section class="stats">
+
+        <div class="stat-card">
+            <h3>Total Verifications</h3>
+            <p>{{ total_verifications }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Successful Verifications</h3>
+            <p class="active-count">{{ successful_verifications }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Failed Verifications</h3>
+            <p class="revoked-count">{{ failed_verifications }}</p>
+        </div>
+
+    </section>
+
+    <!-- Verification Outcome Chart -->
+    <section class="chart-section">
+
+        <h2>Verification Outcome Chart</h2>
+
+        
+        {% set chart_total = total_verifications if total_verifications > 0 else 1 %}
+
+        <div class="chart-item">
+
+            <div class="chart-label">
+                <span>Successful Verifications</span>
+                <span>{{ successful_verifications }}</span>
+            </div>
+
+            <div class="chart-track">
+                <div class="chart-bar success-bar"
+                    data-width="{{ (successful_verifications / chart_total * 100)|round(1) }}">
+                </div>
+            </div>
+
+        </div>
+
+        <div class="chart-item">
+
+            <div class="chart-label">
+                <span>Failed Verifications</span>
+                <span>{{ failed_verifications }}</span>
+            </div>
+
+            <div class="chart-track">
+                <div class="chart-bar failed-bar"
+                    data-width="{{ (failed_verifications / chart_total * 100)|round(1) }}">
+                </div>
+            </div>
+
+        </div>
+
+        <p class="chart-note">
+            The chart represents successful and failed verification
+            attempts recorded in the verification history.
+        </p>
+
+
+        <a href="{{ url_for('admin_verification_history') }}"
+           class="history-link">
+            View Verification History →
+        </a>
+
+    </section>
+
+    <!-- Registered Certificates -->
+    <section class="table-section">
+
+        <div class="table-header">
+
+            <h2>Registered Certificates</h2>
+
+            <div class="table-actions">
+
+                <input
+                    type="text"
+                    id="searchInput"
+                    class="search-box"
+                    placeholder="Search ID, name or register number..."
+                    onkeyup="searchCertificates()"
+                >
+
+                <a href="{{ url_for('admin_export_certificates') }}"
+                   class="export-btn">
+                    ⬇ Export CSV
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="table-wrapper">
+
+            <table id="certificateTable">
+
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Certificate ID</th>
+                        <th>Student Name</th>
+                        <th>Register Number</th>
+                        <th>Department</th>
+                        <th>Certificate Name</th>
+                        <th>Issue Date</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for certificate in certificates %}
+
+                    <tr>
+                        <td>{{ loop.index }}</td>
+
+                        <td>
+                            {{ certificate["certificate_id"] }}
+                        </td>
+
+                        <td>
+                            {{ certificate["student_name"] }}
+                        </td>
+
+                        <td>
+                            {{ certificate["register_number"] }}
+                        </td>
+
+                        <td>
+                            {{ certificate["department"] }}
+                        </td>
+
+                        <td>
+                            {{ certificate["certificate_name"] }}
+                        </td>
+
+                        <td>
+                            {{ certificate["issue_date"] }}
+                        </td>
+
+                        <td>
+                            {% if certificate["status"] == "active" %}
+                                <span class="status status-active">
+                                    Active
+                                </span>
+                            {% else %}
+                                <span class="status status-revoked">
+                                    Revoked
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <a
+                                href="{{ url_for(
+                                    'admin_view_certificate',
+                                    certificate_id=certificate['certificate_id']
+                                ) }}"
+                                class="view-btn">
+                                View Details
+                            </a>
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="9" class="empty-message">
+                            No certificates have been registered yet.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <!-- System Features -->
+    <h2 class="section-title">System Features</h2>
+
+    <section class="features">
+
+        <div class="feature-card">
+            <div class="emoji">📄</div>
+            <h3>Certificate Registration</h3>
+            <p>
+                Register student certificates and securely
+                store their academic details.
+            </p>
+        </div>
+
+        <div class="feature-card">
+            <div class="emoji">🔐</div>
+            <h3>SHA-256 Security</h3>
+            <p>
+                Generate unique file hashes to help detect
+                unauthorized certificate modifications.
+            </p>
+        </div>
+
+        <div class="feature-card">
+            <div class="emoji">📱</div>
+            <h3>QR Code Verification</h3>
+            <p>
+                Generate QR codes that provide access to
+                public certificate verification.
+            </p>
+        </div>
+
+        <div class="feature-card">
+            <div class="emoji">⛓️</div>
+            <h3>Blockchain-Inspired Ledger</h3>
+            <p>
+                Maintain linked certificate records using
+                a SQLite-based ledger.
+            </p>
+        </div>
+
+    </section>
+
+    <!-- Security Information -->
+    <section class="security">
+
+        <h3>System Security</h3>
+
+        <p>
+            This system uses SHA-256 hashing, QR code generation
+            and a blockchain-inspired ledger to support academic
+            certificate verification and integrity checking.
+        </p>
+
+    </section>
+
+</div>
+
+<footer>
+    Certificate Verification System | Admin Dashboard
+</footer>
+
+<script>
+
+function searchCertificates() {
+
+    const input = document.getElementById("searchInput");
+    const filter = input.value.toLowerCase();
+
+    const table = document.getElementById("certificateTable");
+    const rows = table.getElementsByTagName("tr");
+
+    for (let i = 1; i < rows.length; i++) {
+
+        const rowText = rows[i].textContent.toLowerCase();
+
+        if (rowText.includes(filter)) {
+            rows[i].style.display = "";
+        } else {
+            rows[i].style.display = "none";
+        }
+
+    }
+
+}
+
+</script>
+
+<script>
+document.querySelectorAll(".chart-bar[data-width]").forEach(function(bar) {
+    bar.style.width = bar.dataset.width + "%";
+});
+</script>
+
+</body>
+</html>

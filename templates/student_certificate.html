@@ -1,0 +1,259 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Certificate Details | Verification System</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #eef4fa, #f8fafc);
+            min-height: 100vh;
+            padding: 35px 15px;
+            color: #172b4d;
+        }
+
+        .container {
+            max-width: 760px;
+            margin: auto;
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+        }
+
+        .header {
+            background: linear-gradient(90deg, #071426, #12365c);
+            color: white;
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+        .header .icon {
+            font-size: 38px;
+            margin-bottom: 12px;
+        }
+
+        .header h2 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #cbd5e1;
+            font-size: 13px;
+        }
+
+        .content {
+            padding: 30px 38px;
+        }
+
+        .status {
+            text-align: center;
+            color: #166534;
+            background: #dcfce7;
+            border: 1px solid #bbf7d0;
+            padding: 15px;
+            border-radius: 9px;
+            margin-bottom: 28px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .section-title {
+            color: #075985;
+            font-size: 17px;
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0f2fe;
+        }
+
+        .detail {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 15px 5px;
+            border-bottom: 1px solid #e2e8f0;
+            line-height: 1.5;
+        }
+
+        .label {
+            font-weight: bold;
+            color: #334155;
+            font-size: 14px;
+        }
+
+        .value {
+            color: #475569;
+            font-size: 14px;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .actions {
+            margin-top: 30px;
+        }
+
+        .action-button {
+            display: block;
+            text-align: center;
+            margin-top: 13px;
+            padding: 14px;
+            color: white;
+            background: linear-gradient(90deg, #075985, #0284c7);
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .action-button:hover {
+            background: #0369a1;
+            transform: translateY(-2px);
+        }
+
+        .secondary-button {
+            background: #e0f2fe;
+            color: #075985;
+        }
+
+        .secondary-button:hover {
+            background: #bae6fd;
+        }
+
+        .footer {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 11px;
+            padding: 18px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        @media (max-width: 520px) {
+            .content {
+                padding: 25px 20px;
+            }
+
+            .detail {
+                flex-direction: column;
+                gap: 5px;
+            }
+
+            .value {
+                text-align: left;
+            }
+
+            .header h2 {
+                font-size: 21px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div class="icon">🎓</div>
+        <h2>Certificate Details</h2>
+        <p>Academic Certificate Information</p>
+    </div>
+
+    <div class="content">
+
+        <div class="status">
+            ✓ CERTIFICATE RECORD FOUND
+        </div>
+
+        <h3 class="section-title">Student Information</h3>
+
+        <div class="detail">
+            <span class="label">Student Name</span>
+            <span class="value">{{ certificate["student_name"] }}</span>
+        </div>
+
+        <div class="detail">
+            <span class="label">Register Number</span>
+            <span class="value">{{ certificate["register_number"] }}</span>
+        </div>
+
+        <div class="detail">
+            <span class="label">Department</span>
+            <span class="value">{{ certificate["department"] }}</span>
+        </div>
+
+        <div class="detail">
+            <span class="label">Institution</span>
+            <span class="value">{{ certificate["institution_name"] }}</span>
+        </div>
+
+        <h3 class="section-title" style="margin-top: 28px;">
+            Certificate Information
+        </h3>
+
+        <div class="detail">
+            <span class="label">Certificate ID</span>
+            <span class="value">{{ certificate["certificate_id"] }}</span>
+        </div>
+
+        <div class="detail">
+            <span class="label">Course Name</span>
+            <span class="value">{{ certificate["course_name"] }}</span>
+        </div>
+
+        <div class="detail">
+            <span class="label">Certificate Name</span>
+            <span class="value">{{ certificate["certificate_name"] }}</span>
+        </div>
+
+        <div class="detail">
+            <span class="label">Issue Date</span>
+            <span class="value">{{ certificate["issue_date"] }}</span>
+        </div>
+
+        <div class="actions">
+
+            <a href="{{ url_for(
+                'download_certificate',
+                certificate_id=certificate['certificate_id'],
+                register_number=certificate['register_number']
+            ) }}" class="action-button">
+                ↓ Download Original Certificate (PDF)
+            </a>
+
+            <a href="{{ url_for(
+                'download_qr',
+                certificate_id=certificate['certificate_id'],
+                register_number=certificate['register_number']
+            ) }}" class="action-button">
+                ▦ Download Certificate QR Code
+            </a>
+
+            <a href="{{ url_for('student_access') }}"
+               class="action-button secondary-button">
+                ← Search Another Certificate
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="footer">
+        Secure Academic Certificate Verification System
+    </div>
+
+</div>
+
+</body>
+</html>

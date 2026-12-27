@@ -1,0 +1,33 @@
+
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Environment and secret files
+.env
+.env.*
+
+# Database and backups
+instance/*.db
+instance/*.sqlite
+instance/*.sqlite3
+*_backup.*
+
+# Uploaded certificates
+uploads/*
+!uploads/.gitkeep
+
+# Generated QR codes
+qrcode/*
+!qrcode/.gitkeep
+
+# Temporary testing files
+test_large.pdf
+
+# Log files
+*.log

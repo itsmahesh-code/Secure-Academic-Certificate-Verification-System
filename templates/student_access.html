@@ -1,0 +1,214 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Certificate Access | Certificate Verification</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #071426, #12365c, #071426);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 460px;
+            background: white;
+            padding: 38px;
+            border-radius: 16px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+        }
+
+        .icon {
+            width: 75px;
+            height: 75px;
+            margin: 0 auto 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #e0f2fe;
+            border-radius: 50%;
+            font-size: 35px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #102d50;
+            font-size: 23px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 28px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #334155;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            outline: none;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: #0284c7;
+            box-shadow: 0 0 0 3px rgba(2,132,199,0.12);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 5px;
+            background: linear-gradient(90deg, #075985, #0284c7);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #0369a1;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(2,132,199,0.2);
+        }
+
+        .flash-message {
+            padding: 12px;
+            margin-bottom: 18px;
+            background: #fee2e2;
+            color: #991b1b;
+            border-radius: 7px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .security-note {
+            text-align: center;
+            margin-top: 22px;
+            color: #64748b;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 18px;
+            color: #94a3b8;
+            font-size: 11px;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 28px 22px;
+            }
+
+            h2 {
+                font-size: 21px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="icon">🎓</div>
+
+    <h2>Student Certificate Access</h2>
+
+    <p class="subtitle">
+        Securely access your academic certificate
+        using your certificate ID and register number.
+    </p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash-message">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('student_access') }}">
+
+        <div class="form-group">
+            <label for="certificate_id">Certificate ID</label>
+
+            <input
+                type="text"
+                id="certificate_id"
+                name="certificate_id"
+                placeholder="CERT-XXXXXXXXXXXX"
+                autocomplete="off"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="register_number">Register Number</label>
+
+            <input
+                type="text"
+                id="register_number"
+                name="register_number"
+                placeholder="Enter your register number"
+                autocomplete="off"
+                required
+            >
+        </div>
+
+        <button type="submit">
+            Verify and Access Certificate
+        </button>
+
+    </form>
+
+    <p class="security-note">
+        🔒 Your certificate information is protected
+        through secure verification.
+    </p>
+
+    <p class="footer">
+        Secure Academic Certificate Verification System
+    </p>
+
+</div>
+
+</body>
+</html>

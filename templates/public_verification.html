@@ -1,0 +1,235 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Certificate Verification</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #0f172a, #1e3a8a);
+            margin: 0;
+            padding: 30px 15px;
+            min-height: 100vh;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin: 20px auto 30px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #cbd5e1;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+            background: white;
+            padding: 35px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .status {
+            text-align: center;
+            padding: 18px;
+            border-radius: 10px;
+            font-weight: bold;
+            margin: 25px 0;
+            font-size: 16px;
+        }
+
+        .verified {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+
+        .revoked, .tampered, .file_missing {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        .not_found {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fcd34d;
+        }
+
+        .section-title {
+            color: #1e3a8a;
+            font-size: 18px;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            border-left: 4px solid #06b6d4;
+            padding-left: 12px;
+        }
+
+        .details {
+            background: #f8fafc;
+            padding: 15px 20px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .details p {
+            padding: 12px 5px;
+            margin: 0;
+            border-bottom: 1px solid #e2e8f0;
+            color: #334155;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .details p:last-child {
+            border-bottom: none;
+        }
+
+        .details strong {
+            color: #0f172a;
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            margin-top: 30px;
+            padding: 13px;
+            background: #1e40af;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .back:hover {
+            background: #0891b2;
+        }
+
+        .footer {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 12px;
+            margin-top: 25px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 22px;
+            }
+
+            .header h1 {
+                font-size: 23px;
+            }
+
+            .status {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <h1>🎓 Certificate Verification System</h1>
+        <p>Secure Academic Certificate Authentication</p>
+    </div>
+
+    <div class="container">
+
+        <h2 style="text-align:center; color:#172554;">
+            Verification Result
+        </h2>
+
+        {% if result == "verified" %}
+
+            <div class="status verified">
+                ✓ CERTIFICATE VERIFIED SUCCESSFULLY
+            </div>
+
+        {% elif result == "revoked" %}
+
+            <div class="status revoked">
+                ✕ CERTIFICATE HAS BEEN REVOKED
+            </div>
+
+        {% elif result == "tampered" %}
+
+            <div class="status tampered">
+                ⚠ WARNING: CERTIFICATE FILE HAS BEEN MODIFIED
+            </div>
+
+        {% elif result == "file_missing" %}
+
+            <div class="status file_missing">
+                ✕ CERTIFICATE FILE NOT FOUND
+            </div>
+
+        {% elif result == "not_found" %}
+
+            <div class="status not_found">
+                ⚠ CERTIFICATE NOT FOUND
+            </div>
+
+        {% endif %}
+
+        {% if certificate %}
+
+            <h3 class="section-title">Certificate Information</h3>
+
+            <div class="details">
+
+                <p><strong>Certificate ID:</strong>
+                    {{ certificate["certificate_id"] }}</p>
+
+                <p><strong>Student Name:</strong>
+                    {{ certificate["student_name"] }}</p>
+
+                <p><strong>Department:</strong>
+                    {{ certificate["department"] }}</p>
+
+                <p><strong>Institution:</strong>
+                    {{ certificate["institution_name"] }}</p>
+
+                <p><strong>Course:</strong>
+                    {{ certificate["course_name"] }}</p>
+
+                <p><strong>Certificate Name:</strong>
+                    {{ certificate["certificate_name"] }}</p>
+
+                <p><strong>Issue Date:</strong>
+                    {{ certificate["issue_date"] }}</p>
+
+            </div>
+
+        {% endif %}
+
+        <a href="{{ url_for('student_access') }}" class="back">
+            Back to Student Access
+        </a>
+
+        <div class="footer">
+            Secure Academic Certificate Verification System
+        </div>
+
+    </div>
+
+</body>
+</html>

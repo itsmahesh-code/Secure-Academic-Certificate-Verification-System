@@ -1,0 +1,362 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Verification History</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 30px;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            margin: 0;
+            color: #1e3a8a;
+        }
+
+        .back-btn {
+            background: #1e40af;
+            color: white;
+            padding: 10px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+        }
+
+        .filter-container {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .search-box, .filter-select {
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .search-box {
+            width: 100%;
+            max-width: 350px;
+        }
+
+        .filter-select {
+            min-width: 190px;
+            background: white;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+        }
+
+        th {
+            background: #1e3a8a;
+            color: white;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        .status {
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .verified {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .revoked {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .tampered {
+            background: #ffedd5;
+            color: #9a3412;
+        }
+
+        .file_missing {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .container {
+                padding: 16px;
+            }
+
+            .search-box, .filter-select {
+                max-width: 100%;
+                width: 100%;
+            }
+        }
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .summary-card {
+            padding: 20px;
+            border-radius: 10px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+        }
+
+        .summary-card h3 {
+            margin: 0 0 10px;
+            font-size: 14px;
+            color: #475569;
+        }
+
+        .summary-card p {
+            margin: 0;
+            font-size: 28px;
+            font-weight: bold;
+            color: #1e3a8a;
+        }
+
+        .success-summary p {
+            color: #15803d;
+        }
+
+        .failed-summary p {
+            color: #b91c1c;
+        }
+
+        @media (max-width: 600px) {
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>Verification History</h1>
+
+        <a href="{{ url_for('admin_dashboard') }}"
+           class="back-btn">
+            Back to Dashboard
+        </a>
+    </div>
+    <div class="summary-grid">
+
+    <div class="summary-card">
+        <h3>Total Verification Attempts</h3>
+        <p>{{ total_verifications }}</p>
+    </div>
+
+    <div class="summary-card success-summary">
+        <h3>Successful Attempts</h3>
+        <p>{{ successful_verifications }}</p>
+    </div>
+
+    <div class="summary-card failed-summary">
+        <h3>Failed Attempts</h3>
+        <p>{{ failed_verifications }}</p>
+    </div>
+
+    </div>
+
+    <div class="filter-container">
+
+        <input
+            type="text"
+            id="searchInput"
+            class="search-box"
+            placeholder="Search Certificate ID or Student Name..."
+            onkeyup="filterLogs()"
+        >
+
+        <select
+            id="outcomeFilter"
+            class="filter-select"
+            onchange="filterLogs()"
+        >
+            <option value="all">All Outcomes</option>
+            <option value="verified">Verified</option>
+            <option value="revoked">Revoked</option>
+            <option value="tampered">Tampered</option>
+            <option value="file_missing">File Missing</option>
+        </select>
+
+    </div>
+    <div style="margin-bottom: 20px;">
+        <a href="{{ url_for('admin_export_verification_history') }}"
+            style="
+                display: inline-block;
+                background: #15803d;
+                color: white;
+                padding: 10px 16px;
+                border-radius: 6px;
+                text-decoration: none;
+                font-weight: bold;
+            ">
+            ⬇ Export Verification History CSV
+        </a>
+    </div>
+
+    <div class="table-wrapper">
+
+        <table id="historyTable">
+
+            <thead>
+                <tr>
+                    <th>Log ID</th>
+                    <th>Certificate ID</th>
+                    <th>Student Name</th>
+                    <th>Verification Time</th>
+                    <th>Outcome</th>
+                    <th>Method</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for log in logs %}
+
+                <tr>
+                    <td>{{ log["id"] }}</td>
+
+                    <td>{{ log["certificate_id"] }}</td>
+
+                    <td>{{ log["student_name"] or "N/A" }}</td>
+
+                    <td>{{ log["verification_time"] }}</td>
+
+                    <td>
+                        <span class="status {{ log['outcome'] }}">
+                            {{ log["outcome"] }}
+                        </span>
+                    </td>
+
+                    <td>{{ log["method"] }}</td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="6" class="empty">
+                        No verification history available.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<script>
+    function filterLogs() {
+
+        let searchInput = document
+            .getElementById("searchInput")
+            .value.toLowerCase();
+
+        let outcomeFilter = document
+            .getElementById("outcomeFilter")
+            .value.toLowerCase();
+
+        let rows = document.querySelectorAll(
+            "#historyTable tbody tr"
+        );
+
+        rows.forEach(function(row) {
+
+            let text = row.innerText.toLowerCase();
+
+            let outcomeCell = row.cells[4];
+
+            let outcome = outcomeCell
+                ? outcomeCell.innerText.trim().toLowerCase()
+                : "";
+
+            let matchesSearch = text.includes(searchInput);
+
+            let matchesOutcome =
+                outcomeFilter === "all" ||
+                outcome === outcomeFilter;
+
+            row.style.display =
+                matchesSearch && matchesOutcome ? "" : "none";
+
+        });
+    }
+</script>
+<script>
+    // Automatically refresh verification history every 30 seconds
+    setTimeout(function () {
+        window.location.reload();
+    }, 30000);
+</script>
+</body>
+</html>

@@ -1,0 +1,348 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Register Certificate | Certificate Verification System</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #eef4fa, #f8fafc);
+            color: #172b4d;
+            padding: 35px 15px;
+        }
+
+        .container {
+            max-width: 760px;
+            margin: auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(90deg, #071426, #12365c);
+            color: white;
+            padding: 28px 35px;
+            text-align: center;
+        }
+
+        .header .icon {
+            font-size: 35px;
+            margin-bottom: 10px;
+        }
+
+        .header h2 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #cbd5e1;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .form-content {
+            padding: 32px 38px;
+        }
+
+        /* Flash messages */
+        .flash-message {
+            padding: 14px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            line-height: 1.5;
+        }
+
+        .flash-success {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+
+        .flash-danger {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        .flash-warning {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fcd34d;
+        }
+
+        .section-title {
+            color: #075985;
+            font-size: 17px;
+            margin: 8px 0 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0f2fe;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px 22px;
+        }
+
+        .form-group {
+            margin-bottom: 5px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 13px;
+            color: #334155;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            transition: 0.3s;
+            background: #fff;
+        }
+
+        input:focus {
+            border-color: #0284c7;
+            box-shadow: 0 0 0 3px rgba(2,132,199,0.12);
+        }
+
+        input[type="file"] {
+            background: #f8fafc;
+            padding: 14px;
+            cursor: pointer;
+        }
+
+        .upload-box {
+            padding: 20px;
+            background: #f0f9ff;
+            border: 1px dashed #0284c7;
+            border-radius: 9px;
+        }
+
+        .upload-box p {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 8px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            margin-top: 28px;
+            padding: 15px;
+            background: linear-gradient(90deg, #075985, #0284c7);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .submit-btn:hover {
+            background: #0369a1;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(2,132,199,0.2);
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            margin-top: 22px;
+            color: #0369a1;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .back:hover {
+            text-decoration: underline;
+        }
+
+        .footer {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 11px;
+            padding: 18px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        @media (max-width: 600px) {
+            .form-content {
+                padding: 25px 20px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full-width {
+                grid-column: auto;
+            }
+
+            .header h2 {
+                font-size: 21px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div class="icon">📄</div>
+        <h2>Register Academic Certificate</h2>
+        <p>
+            Securely register student certificates
+            for digital verification.
+        </p>
+    </div>
+
+    <div class="form-content">
+
+        <!-- Flask Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message
+                        {% if category == 'success' %}flash-success
+                        {% elif category == 'warning' %}flash-warning
+                        {% else %}flash-danger{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST"
+              action="{{ url_for('register_certificate') }}"
+              enctype="multipart/form-data">
+
+            <h3 class="section-title">Student Information</h3>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="student_name">Student Name</label>
+                    <input type="text" id="student_name"
+                           name="student_name"
+                           placeholder="Enter student name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="register_number">Register Number</label>
+                    <input type="text" id="register_number"
+                           name="register_number"
+                           placeholder="Enter register number" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="department">Department</label>
+                    <input type="text" id="department"
+                           name="department"
+                           placeholder="Enter department" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="institution_name">Institution Name</label>
+                    <input type="text" id="institution_name"
+                           name="institution_name"
+                           placeholder="Enter institution name" required>
+                </div>
+
+            </div>
+
+            <h3 class="section-title" style="margin-top: 30px;">
+                Certificate Information
+            </h3>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="course_name">Course Name</label>
+                    <input type="text" id="course_name"
+                           name="course_name"
+                           placeholder="Enter course name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="certificate_name">Certificate Name</label>
+                    <input type="text" id="certificate_name"
+                           name="certificate_name"
+                           placeholder="Enter certificate name" required>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="issue_date">Issue Date</label>
+                    <input type="date" id="issue_date"
+                           name="issue_date" required>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="certificate_file">
+                        Upload Certificate (PDF only)
+                    </label>
+
+                    <div class="upload-box">
+                        <input type="file"
+                               id="certificate_file"
+                               name="certificate_file"
+                               accept=".pdf,application/pdf"
+                               required>
+
+                        <p>
+                            Please upload a valid PDF certificate.
+                            Maximum file size: 10 MB.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+
+            <button type="submit" class="submit-btn">
+                Register Certificate
+            </button>
+
+        </form>
+
+        <a href="{{ url_for('admin_dashboard') }}" class="back">
+            ← Back to Dashboard
+        </a>
+
+    </div>
+
+    <div class="footer">
+        Secure Academic Certificate Verification System
+    </div>
+
+</div>
+
+</body>
+</html>
