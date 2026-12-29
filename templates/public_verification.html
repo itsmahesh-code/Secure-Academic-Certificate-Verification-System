@@ -54,13 +54,14 @@
             font-size: 16px;
         }
 
-        .verified {
+        .verified, .upload_verified {
             background: #dcfce7;
             color: #166534;
             border: 1px solid #86efac;
         }
 
-        .revoked, .tampered, .file_missing {
+        .revoked, .tampered, .file_missing,
+        .upload_mismatch, .invalid_upload {
             background: #fee2e2;
             color: #991b1b;
             border: 1px solid #fca5a5;
@@ -103,6 +104,53 @@
 
         .details strong {
             color: #0f172a;
+        }
+
+        .hr-box {
+            margin-top: 25px;
+            padding: 20px;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+        }
+
+        .hr-box p {
+            color: #475569;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .hr-box label {
+            display: block;
+            color: #0f172a;
+            font-weight: bold;
+            margin: 16px 0 8px;
+        }
+
+        .hr-box input[type="file"] {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            background: white;
+        }
+
+        .verify-button {
+            width: 100%;
+            margin-top: 18px;
+            padding: 13px;
+            border: none;
+            border-radius: 8px;
+            background: #0f766e;
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .verify-button:hover {
+            background: #115e59;
         }
 
         .back {
@@ -173,13 +221,13 @@
         {% elif result == "tampered" %}
 
             <div class="status tampered">
-                ⚠ WARNING: CERTIFICATE FILE HAS BEEN MODIFIED
+                ⚠ WARNING: ORIGINAL CERTIFICATE FILE HAS BEEN MODIFIED
             </div>
 
         {% elif result == "file_missing" %}
 
             <div class="status file_missing">
-                ✕ CERTIFICATE FILE NOT FOUND
+                ✕ ORIGINAL CERTIFICATE FILE NOT FOUND
             </div>
 
         {% elif result == "not_found" %}
@@ -218,6 +266,92 @@
                     {{ certificate["issue_date"] }}</p>
 
             </div>
+
+            {% if upload_result == "upload_verified" %}
+
+                <div class="status upload_verified">
+                    ✓ UPLOADED PDF MATCHES THE ORIGINAL CERTIFICATE
+                </div>
+
+            {% elif upload_result == "upload_mismatch" %}
+
+                <div class="status upload_mismatch">
+                    ⚠ UPLOADED PDF DOES NOT MATCH THIS CERTIFICATE
+                </div>
+
+            {% elif upload_result == "invalid_upload" %}
+
+                <div class="status invalid_upload">
+                    ✕ INVALID FILE. PLEASE UPLOAD A VALID PDF.
+                </div>
+
+            {% elif upload_result == "revoked" %}
+
+                <div class="status revoked">
+                    ✕ PDF VERIFICATION DENIED: CERTIFICATE IS REVOKED
+                </div>
+
+            {% elif upload_result == "file_missing" %}
+
+                <div class="status file_missing">
+                    ✕ PDF VERIFICATION DENIED: ORIGINAL FILE NOT FOUND
+                </div>
+
+            {% elif upload_result == "tampered" %}
+
+                <div class="status tampered">
+                    ⚠ PDF VERIFICATION DENIED: ORIGINAL FILE INTEGRITY CHECK FAILED
+                </div>
+
+            {% endif %}
+
+            {% if result == "verified" %}
+
+                <h3 class="section-title">
+                    Employer / HR Verification
+                </h3>
+
+                <div class="hr-box">
+
+                    <p>
+                        HR can upload the certificate PDF received from
+                        the student. The system compares its SHA-256 hash
+                        with the original PDF registered for this
+                        Certificate ID.
+                    </p>
+
+                    <form
+                        method="POST"
+                        action="{{ url_for('verify_uploaded_certificate', certificate_id=certificate['certificate_id']) }}"
+                        enctype="multipart/form-data"
+                    >
+
+                        <label for="certificate_file">
+                            Select Certificate PDF
+                        </label>
+
+                        <input
+                            type="file"
+                            id="certificate_file"
+                            name="certificate_file"
+                            accept=".pdf,application/pdf"
+                            required
+                        >
+
+                        <button type="submit" class="verify-button">
+                            Verify Uploaded Certificate
+                        </button>
+
+                    </form>
+
+                    <p>
+                        Maximum file size: 10 MB. The uploaded PDF is used
+                        only for verification and is not permanently stored.
+                    </p>
+
+                </div>
+
+            {% endif %}
 
         {% endif %}
 

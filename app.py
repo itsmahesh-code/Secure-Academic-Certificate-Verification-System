@@ -3,6 +3,7 @@ import os
 import uuid
 import csv
 import io
+import tempfile
 
 from pathlib import Path
 
@@ -1205,6 +1206,19 @@ def file_too_large(error):
         "danger"
     )
 
+    # If the oversized request came from the employer upload form,
+    # return to the same certificate's public verification page.
+    if request.endpoint == "verify_uploaded_certificate":
+        certificate_id = (request.view_args or {}).get("certificate_id")
+
+        if certificate_id:
+            return redirect(
+                url_for(
+                    "verify_certificate",
+                    certificate_id=certificate_id
+                )
+            )
+
     return redirect(url_for("register_certificate"))
 
 
@@ -1325,6 +1339,189 @@ def verify_certificate(certificate_id):
         result=result,
         certificate=certificate
     )
+
+
+
+
+# ==========================================
+# EMPLOYER / HR CERTIFICATE PDF VERIFICATION
+# ==========================================
+
+@app.route(
+    "/verify-upload/<certificate_id>",
+    methods=["POST"]
+)
+def verify_uploaded_certificate(certificate_id):
+
+    connection = get_db_connection()
+    temp_path = None
+
+    try:
+
+        # Fetch ONLY the certificate identified by the QR URL.
+        certificate = connection.execute(
+            """
+            SELECT *
+            FROM certificates
+            WHERE certificate_id = ?
+            """,
+            (certificate_id,)
+        ).fetchone()
+
+        if certificate is None:
+            return render_template(
+                "public_verification.html",
+                result="not_found",
+                certificate=None,
+                upload_result="not_found"
+            )
+
+        # A revoked certificate must never be accepted.
+        if certificate["status"] != "active":
+
+            result = "revoked"
+            upload_result = "revoked"
+            log_outcome = "revoked"
+
+        else:
+
+            # First verify the original PDF stored by the institution.
+            original_path = (
+                BASE_DIR / certificate["file_path"]
+            ).resolve()
+
+            try:
+                original_path.relative_to(
+                    UPLOAD_FOLDER.resolve()
+                )
+
+                if not original_path.is_file():
+                    result = "file_missing"
+
+                else:
+                    original_hash = generate_file_hash(
+                        str(original_path)
+                    )
+
+                    if original_hash != certificate["certificate_hash"]:
+                        result = "tampered"
+                    else:
+                        result = "verified"
+
+            except ValueError:
+                result = "file_missing"
+
+            upload_result = None
+            log_outcome = result
+
+            # Do not compare the HR file if the original is not valid.
+            if result == "verified":
+
+                uploaded_file = request.files.get(
+                    "certificate_file"
+                )
+
+                if (
+                    uploaded_file is None
+                    or not uploaded_file.filename
+                ):
+                    upload_result = "invalid_upload"
+                    log_outcome = "invalid_upload"
+
+                else:
+
+                    safe_filename = secure_filename(
+                        uploaded_file.filename
+                    )
+
+                    if not safe_filename.lower().endswith(".pdf"):
+
+                        upload_result = "invalid_upload"
+                        log_outcome = "invalid_upload"
+
+                    else:
+
+                        # Check the actual PDF signature, not only its name.
+                        pdf_signature = uploaded_file.stream.read(5)
+                        uploaded_file.stream.seek(0)
+
+                        if pdf_signature != b"%PDF-":
+
+                            upload_result = "invalid_upload"
+                            log_outcome = "invalid_upload"
+
+                        else:
+
+                            # Store the HR upload temporarily only.
+                            with tempfile.NamedTemporaryFile(
+                                delete=False,
+                                suffix=".pdf"
+                            ) as temp_file:
+                                temp_path = Path(temp_file.name)
+
+                            uploaded_file.save(str(temp_path))
+
+                            uploaded_hash = generate_file_hash(
+                                str(temp_path)
+                            )
+
+                            # Compare only with the hash for this QR ID.
+                            if uploaded_hash == certificate["certificate_hash"]:
+                                upload_result = "upload_verified"
+                                log_outcome = "verified"
+                            else:
+                                upload_result = "upload_mismatch"
+                                log_outcome = "tampered"
+
+        # Record the employer verification attempt.
+        connection.execute(
+            """
+            INSERT INTO verification_logs (
+                certificate_id,
+                outcome,
+                method
+            )
+            VALUES (?, ?, ?)
+            """,
+            (
+                certificate_id,
+                log_outcome,
+                "Employer PDF Upload"
+            )
+        )
+
+        connection.commit()
+
+        return render_template(
+            "public_verification.html",
+            result=result,
+            certificate=certificate,
+            upload_result=upload_result
+        )
+
+    except Exception:
+
+        connection.rollback()
+
+        app.logger.exception(
+            "Employer PDF verification failed."
+        )
+
+        return "Unable to complete verification.", 500
+
+    finally:
+
+        # Delete the temporary HR-uploaded PDF.
+        if temp_path is not None:
+            try:
+                if temp_path.exists():
+                    temp_path.unlink()
+            except OSError:
+                app.logger.exception(
+                    "Could not delete temporary employer upload."
+                )
+
+        connection.close()
 
 
 # ==========================================
